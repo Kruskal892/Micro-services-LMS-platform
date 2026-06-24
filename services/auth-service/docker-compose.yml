@@ -1,0 +1,24 @@
+# Dedicated Postgres for auth-service (one DB per service).
+# Port 5433 on the host to avoid clashing with a default local Postgres (5432)
+# and with other services' databases.
+services:
+  auth-db:
+    image: postgres:16-alpine
+    container_name: lms-auth-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: auth
+      POSTGRES_DB: auth
+    ports:
+      - "5433:5432"
+    volumes:
+      - auth-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  auth-db-data:
